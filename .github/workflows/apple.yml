@@ -1,0 +1,75 @@
+# Compile l'app macOS et iOS (sans signature) sur un Mac de GitHub.
+# Les minutes macOS comptent ×10 sur un dépôt privé : la compilation ne se lance qu'à la
+# demande (bouton « Run workflow »), ou pour un envoi dont le message contient « [ci mac] ».
+name: Apple
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: "Plateformes (macOS, iOS ou les deux)"
+        default: "both"
+        type: choice
+        options: [both, macOS, iOS]
+
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ci mac]')
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macOS, iOS]
+    steps:
+      - name: Plateforme demandée ?
+        id: wanted
+        run: |
+          WANTED="${{ inputs.platforms || 'both' }}"
+          if [ "$WANTED" = "both" ] || [ "$WANTED" = "${{ matrix.platform }}" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.wanted.outputs.run == 'true'
+
+      - name: Choisir la version d'Xcode la plus récente
+        if: steps.wanted.outputs.run == 'true'
+        run: |
+          sw_vers
+          ls -d /Applications/Xcode*.app
+          XCODE="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -E "macosx|iphoneos"
+
+      - name: Générer le projet (XcodeGen)
+        if: steps.wanted.outputs.run == 'true'
+        run: |
+          brew install xcodegen >/dev/null
+          xcodegen generate
+
+      - name: Compiler
+        if: steps.wanted.outputs.run == 'true'
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project DSLoad.xcodeproj \
+            -scheme "DSLoad-${{ matrix.platform }}" \
+            -destination "generic/platform=${{ matrix.platform }}" \
+            -configuration Debug \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet 2>&1 | tee build.log
+
+      - name: Résumé des erreurs
+        if: failure() && steps.wanted.outputs.run == 'true'
+        run: |
+          echo "==== ERREURS ===="
+          grep -E "error:" build.log | sort -u | head -150 || true

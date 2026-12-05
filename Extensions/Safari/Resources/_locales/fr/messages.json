@@ -1,0 +1,29 @@
+{
+    "extension_name": {
+        "message": "DSLoad"
+    },
+    "extension_description": {
+        "message": "Envoie vos liens de téléchargement (1fichier, liens directs, magnet…) vers Download Station sur vos NAS Synology."
+    },
+    "action_title": {
+        "message": "Envoyer vers DSLoad"
+    },
+    "menu_link": {
+        "message": "Envoyer le lien vers le NAS"
+    },
+    "menu_selection": {
+        "message": "Envoyer les liens sélectionnés vers le NAS"
+    },
+    "menu_page": {
+        "message": "Envoyer les liens de téléchargement de la page vers le NAS"
+    },
+    "toast_sending": {
+        "message": "DSLoad : envoi au NAS…"
+    },
+    "toast_none": {
+        "message": "DSLoad : aucun lien de téléchargement ici."
+    },
+    "toast_error": {
+        "message": "DSLoad : l'envoi a échoué. Ouvrez DSLoad pour voir pourquoi."
+    }
+}

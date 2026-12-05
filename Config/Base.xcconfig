@@ -1,0 +1,16 @@
+// Réglages communs à toutes les cibles.
+// L'identifiant d'équipe (Team ID) va dans Config/Local.xcconfig, non versionné :
+//   DEVELOPMENT_TEAM = ABCDE12345
+// (copier Config/Local.xcconfig.example)
+
+CODE_SIGN_STYLE = Automatic
+DSLOAD_APP_GROUP = group.$(DSLOAD_BUNDLE_ID)
+// Sur Mac, groupe préfixé par l'identifiant d'équipe : macOS refuse l'écriture dans un groupe
+// « group.… » non couvert par un profil de distribution (réglages impossibles à enregistrer).
+DSLOAD_APP_GROUP[sdk=macosx*] = $(TeamIdentifierPrefix)$(DSLOAD_BUNDLE_ID)
+// Identifiant de l'app : remplacez-le dans Config/Local.xcconfig (ex. fr.monnom.DSLoad).
+DSLOAD_BUNDLE_ID = com.example.DSLoad
+// Trousseau partagé entre l'app et ses extensions (préfixe d'équipe ajouté par Xcode).
+DSLOAD_KEYCHAIN_GROUP = $(AppIdentifierPrefix)$(DSLOAD_BUNDLE_ID).shared
+
+#include? "Local.xcconfig"

@@ -1,0 +1,408 @@
+# Projet Xcode de DSLoad, généré par XcodeGen :
+#   brew install xcodegen && xcodegen generate
+# Ne pas modifier DSLoad.xcodeproj à la main (il n'est pas versionné).
+
+name: DSLoad
+options:
+  bundleIdPrefix: com.example
+  developmentLanguage: fr
+  createIntermediateGroups: true
+  groupSortPosition: top
+  deploymentTarget:
+    macOS: "26.0"
+    iOS: "26.0"
+
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: targeted
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
+
+packages:
+  DSLoadKit:
+    path: .
+
+targetTemplates:
+  App:
+    type: application
+    settings:
+      base:
+        PRODUCT_NAME: DSLoad
+        PRODUCT_BUNDLE_IDENTIFIER: $(DSLOAD_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  SafariExtension:
+    type: app-extension
+    settings:
+      base:
+        PRODUCT_NAME: DSLoad Safari
+        PRODUCT_BUNDLE_IDENTIFIER: $(DSLOAD_BUNDLE_ID).SafariExtension
+        SKIP_INSTALL: YES
+
+  ShareExtension:
+    type: app-extension
+    settings:
+      base:
+        PRODUCT_NAME: DSLoad Share
+        PRODUCT_BUNDLE_IDENTIFIER: $(DSLOAD_BUNDLE_ID).ShareExtension
+        SKIP_INSTALL: YES
+
+  WidgetExtension:
+    type: app-extension
+    settings:
+      base:
+        PRODUCT_NAME: DSLoad Widgets
+        PRODUCT_BUNDLE_IDENTIFIER: $(DSLOAD_BUNDLE_ID).Widgets
+        SKIP_INSTALL: YES
+
+targets:
+  # MARK: macOS
+
+  DSLoad-macOS:
+    templates: [App]
+    platform: macOS
+    sources:
+      - path: App/Shared
+      - path: App/Resources
+      - path: App/macOS
+      - path: Extensions/Shared
+    dependencies:
+      - package: DSLoadKit
+      - target: SafariExtension-macOS
+      - target: ShareExtension-macOS
+      - target: WidgetExtension-macOS
+    info:
+      path: App/macOS/Info.plist
+      properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: $(DSLOAD_BUNDLE_ID)
+            CFBundleURLSchemes: [dsload]
+        DSLoadAppGroup: $(DSLOAD_APP_GROUP)
+        DSLoadIdentifier: $(DSLOAD_BUNDLE_ID)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        DSLoadKeychainGroup: $(DSLOAD_KEYCHAIN_GROUP)
+        CFBundleDisplayName: DSLoad
+        LSUIElement: false
+        NSLocalNetworkUsageDescription: DSLoad se connecte à vos NAS Synology sur le réseau local.
+        NSHumanReadableCopyright: Usage personnel.
+        NSServices:
+          - NSMenuItem:
+              default: Envoyer vers DSLoad
+            NSMessage: sendToDSLoad
+            NSPortName: DSLoad
+            NSRequiredContext: {}
+            NSSendTypes: [public.utf8-plain-text, public.url]
+    entitlements:
+      path: App/macOS/DSLoad.entitlements
+      properties:
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(DSLOAD_BUNDLE_ID)
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.application-groups: [$(DSLOAD_APP_GROUP)]
+        keychain-access-groups: [$(DSLOAD_KEYCHAIN_GROUP)]
+    settings:
+      base:
+        ENABLE_HARDENED_RUNTIME: YES
+
+  SafariExtension-macOS:
+    templates: [SafariExtension]
+    platform: macOS
+    sources:
+      - path: Extensions/Safari/SafariWebExtensionHandler.swift
+      - path: Extensions/Shared
+      # Fichiers de l'extension web à la racine du bundle (un dossier « Resources »
+      # à la racine d'un bundle iOS le rend illisible) ; _locales et images en dossiers.
+      - path: Extensions/Safari/Resources
+        buildPhase: resources
+        excludes: ["_locales/**", "images/**"]
+      - path: Extensions/Safari/Resources/_locales
+        type: folder
+        buildPhase: resources
+      - path: Extensions/Safari/Resources/images
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: DSLoadKit
+    info:
+      path: Config/Extensions/Safari-Info-macOS.plist
+      properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        DSLoadAppGroup: $(DSLOAD_APP_GROUP)
+        DSLoadIdentifier: $(DSLOAD_BUNDLE_ID)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        DSLoadKeychainGroup: $(DSLOAD_KEYCHAIN_GROUP)
+        CFBundleDisplayName: DSLoad
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    entitlements:
+      path: Config/Extensions/Safari-SafariExtension-macOS.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.application-groups: [$(DSLOAD_APP_GROUP)]
+        keychain-access-groups: [$(DSLOAD_KEYCHAIN_GROUP)]
+    settings:
+      base:
+        ENABLE_HARDENED_RUNTIME: YES
+
+  ShareExtension-macOS:
+    templates: [ShareExtension]
+    platform: macOS
+    sources:
+      - path: Extensions/Shared
+      - path: Extensions/Share/macOS
+    dependencies:
+      - package: DSLoadKit
+    info:
+      path: Config/Extensions/Share-Info-macOS.plist
+      properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        DSLoadAppGroup: $(DSLOAD_APP_GROUP)
+        DSLoadIdentifier: $(DSLOAD_BUNDLE_ID)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        DSLoadKeychainGroup: $(DSLOAD_KEYCHAIN_GROUP)
+        CFBundleDisplayName: DSLoad
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 50
+              NSExtensionActivationSupportsText: true
+    entitlements:
+      path: Config/Extensions/Share-ShareExtension-macOS.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.application-groups: [$(DSLOAD_APP_GROUP)]
+        keychain-access-groups: [$(DSLOAD_KEYCHAIN_GROUP)]
+    settings:
+      base:
+        ENABLE_HARDENED_RUNTIME: YES
+
+  WidgetExtension-macOS:
+    templates: [WidgetExtension]
+    platform: macOS
+    sources:
+      - path: Extensions/Widgets
+      - path: Extensions/Shared
+    dependencies:
+      - package: DSLoadKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Config/Extensions/Widgets-Info-macOS.plist
+      properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        DSLoadAppGroup: $(DSLOAD_APP_GROUP)
+        DSLoadIdentifier: $(DSLOAD_BUNDLE_ID)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        DSLoadKeychainGroup: $(DSLOAD_KEYCHAIN_GROUP)
+        CFBundleDisplayName: DSLoad
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Config/Extensions/Widgets-Widgets-macOS.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.application-groups: [$(DSLOAD_APP_GROUP)]
+        keychain-access-groups: [$(DSLOAD_KEYCHAIN_GROUP)]
+    settings:
+      base:
+        ENABLE_HARDENED_RUNTIME: YES
+
+  # MARK: iOS / iPadOS
+
+  DSLoad-iOS:
+    templates: [App]
+    platform: iOS
+    sources:
+      - path: App/Shared
+      - path: App/Resources
+      - path: App/iOS
+      - path: Extensions/Shared
+    dependencies:
+      - package: DSLoadKit
+      - target: SafariExtension-iOS
+      - target: ShareExtension-iOS
+      - target: WidgetExtension-iOS
+    info:
+      path: App/iOS/Info.plist
+      properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: $(DSLOAD_BUNDLE_ID)
+            CFBundleURLSchemes: [dsload]
+        DSLoadAppGroup: $(DSLOAD_APP_GROUP)
+        DSLoadIdentifier: $(DSLOAD_BUNDLE_ID)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        DSLoadKeychainGroup: $(DSLOAD_KEYCHAIN_GROUP)
+        CFBundleDisplayName: DSLoad
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+        UIBackgroundModes: [fetch, processing]
+        BGTaskSchedulerPermittedIdentifiers: [$(DSLOAD_BUNDLE_ID).refresh]
+        NSLocalNetworkUsageDescription: DSLoad se connecte à vos NAS Synology sur le réseau local.
+        NSSupportsLiveActivities: true
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: App/iOS/DSLoad.entitlements
+      properties:
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(DSLOAD_BUNDLE_ID)
+        com.apple.security.application-groups: [$(DSLOAD_APP_GROUP)]
+        keychain-access-groups: [$(DSLOAD_KEYCHAIN_GROUP)]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+
+  SafariExtension-iOS:
+    templates: [SafariExtension]
+    platform: iOS
+    sources:
+      - path: Extensions/Safari/SafariWebExtensionHandler.swift
+      - path: Extensions/Shared
+      # Fichiers de l'extension web à la racine du bundle (un dossier « Resources »
+      # à la racine d'un bundle iOS le rend illisible) ; _locales et images en dossiers.
+      - path: Extensions/Safari/Resources
+        buildPhase: resources
+        excludes: ["_locales/**", "images/**"]
+      - path: Extensions/Safari/Resources/_locales
+        type: folder
+        buildPhase: resources
+      - path: Extensions/Safari/Resources/images
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: DSLoadKit
+    info:
+      path: Config/Extensions/Safari-Info-iOS.plist
+      properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        DSLoadAppGroup: $(DSLOAD_APP_GROUP)
+        DSLoadIdentifier: $(DSLOAD_BUNDLE_ID)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: DSLoad se connecte à vos NAS Synology sur le réseau local.
+        DSLoadKeychainGroup: $(DSLOAD_KEYCHAIN_GROUP)
+        CFBundleDisplayName: DSLoad
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    entitlements:
+      path: Config/Extensions/Safari-SafariExtension-iOS.entitlements
+      properties:
+        com.apple.security.application-groups: [$(DSLOAD_APP_GROUP)]
+        keychain-access-groups: [$(DSLOAD_KEYCHAIN_GROUP)]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  ShareExtension-iOS:
+    templates: [ShareExtension]
+    platform: iOS
+    sources:
+      - path: Extensions/Shared
+      - path: Extensions/Share/iOS
+    dependencies:
+      - package: DSLoadKit
+    info:
+      path: Config/Extensions/Share-Info-iOS.plist
+      properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        DSLoadAppGroup: $(DSLOAD_APP_GROUP)
+        DSLoadIdentifier: $(DSLOAD_BUNDLE_ID)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: DSLoad se connecte à vos NAS Synology sur le réseau local.
+        DSLoadKeychainGroup: $(DSLOAD_KEYCHAIN_GROUP)
+        CFBundleDisplayName: DSLoad
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 50
+              NSExtensionActivationSupportsText: true
+    entitlements:
+      path: Config/Extensions/Share-ShareExtension-iOS.entitlements
+      properties:
+        com.apple.security.application-groups: [$(DSLOAD_APP_GROUP)]
+        keychain-access-groups: [$(DSLOAD_KEYCHAIN_GROUP)]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  WidgetExtension-iOS:
+    templates: [WidgetExtension]
+    platform: iOS
+    sources:
+      - path: Extensions/Widgets
+      - path: Extensions/Shared
+    dependencies:
+      - package: DSLoadKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Config/Extensions/Widgets-Info-iOS.plist
+      properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        DSLoadAppGroup: $(DSLOAD_APP_GROUP)
+        DSLoadIdentifier: $(DSLOAD_BUNDLE_ID)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: DSLoad se connecte à vos NAS Synology sur le réseau local.
+        DSLoadKeychainGroup: $(DSLOAD_KEYCHAIN_GROUP)
+        CFBundleDisplayName: DSLoad
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Config/Extensions/Widgets-Widgets-iOS.entitlements
+      properties:
+        com.apple.security.application-groups: [$(DSLOAD_APP_GROUP)]
+        keychain-access-groups: [$(DSLOAD_KEYCHAIN_GROUP)]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+schemes:
+  DSLoad-macOS:
+    build:
+      targets:
+        DSLoad-macOS: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+  DSLoad-iOS:
+    build:
+      targets:
+        DSLoad-iOS: all
+    run:
+      config: Debug

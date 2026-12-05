@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="popup.css">
+    <title>DSLoad</title>
+</head>
+<body>
+    <header>
+        <img src="images/icon-64.png" alt="" width="28" height="28">
+        <h1>DSLoad</h1>
+        <select id="nas" aria-label="NAS de destination" hidden></select>
+    </header>
+
+    <main>
+        <p id="status" class="status" role="status">Recherche des liens…</p>
+
+        <section id="links-section" hidden>
+            <div class="section-header">
+                <span id="links-title">Liens de la page</span>
+                <button id="toggle-all" class="link-button" type="button">Tout cocher</button>
+            </div>
+            <ul id="links"></ul>
+            <label class="show-all">
+                <input type="checkbox" id="show-all"> Afficher aussi les autres liens
+            </label>
+        </section>
+
+        <section id="manual">
+            <textarea id="paste" rows="2" placeholder="…ou collez des liens ici"></textarea>
+        </section>
+    </main>
+
+    <footer>
+        <button id="send-page" type="button" class="secondary">Cette page</button>
+        <button id="send" type="button" class="primary" disabled>Envoyer</button>
+    </footer>
+
+    <script src="shared.js"></script>
+    <script src="popup.js"></script>
+</body>
+</html>

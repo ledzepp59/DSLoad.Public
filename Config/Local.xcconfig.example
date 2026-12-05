@@ -1,0 +1,5 @@
+// Copier ce fichier en Config/Local.xcconfig et indiquer votre Team ID
+// (developer.apple.com → Membership details → Team ID).
+DEVELOPMENT_TEAM = ABCDE12345
+// Identifiant unique de votre app (à vous) : sert aussi au Trousseau, à iCloud et à TestFlight.
+DSLOAD_BUNDLE_ID = fr.monnom.DSLoad

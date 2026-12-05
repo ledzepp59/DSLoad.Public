@@ -1,0 +1,14 @@
+# Tests de DSLoadKit (logique de l'app) sous Linux, à chaque envoi.
+name: DSLoadKit
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
